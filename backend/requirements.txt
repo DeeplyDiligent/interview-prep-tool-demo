@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+azure-cognitiveservices-speech
+httpx
+python-multipart
+pydantic
+websockets
