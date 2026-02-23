@@ -2,6 +2,8 @@ fastapi
 uvicorn[standard]
 python-dotenv
 azure-cognitiveservices-speech
+azure-ai-voicelive
+azure-identity
 httpx
 python-multipart
 pydantic

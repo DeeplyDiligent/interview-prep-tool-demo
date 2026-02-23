@@ -1,14 +1,14 @@
 # Interview Prep Tool
 
-An AI-powered interview preparation tool that helps you practice common interview questions with real-time speech-to-text transcription and AI-generated feedback.
+An AI-powered interview preparation tool that provides real-time, conversational interview practice with contextual follow-up questions - just like a real interview!
 
 ## Features
 
-- 🎤 **Audio Recording**: Record your answers using your microphone
-- 🗣️ **Speech-to-Text**: Real-time transcription using Azure Speech Services
-- 🤖 **AI Feedback**: Get detailed critiques on your answers using Azure GPT-4O
-- 📊 **Final Summary**: Comprehensive assessment with actionable recommendations
-- 🔄 **Retry Option**: Practice multiple times to improve your skills
+- 🎤 **Real-Time Voice Conversation**: Full-duplex speech-to-speech interview using Azure VoiceLive
+- 🗣️ **Contextual Follow-ups**: AI asks intelligent follow-up questions based on your previous answers
+- 🤖 **Natural Interview Flow**: Conversational experience that mimics real interviews
+- 💬 **Chat Interface**: Modern, chat-like UI that shows the conversation flow
+- 🔄 **Practice Mode**: Practice as many times as you like to improve your skills
 
 ## Tech Stack
 
@@ -16,22 +16,27 @@ An AI-powered interview preparation tool that helps you practice common intervie
 - React 18
 - Vite
 - Tailwind CSS
-- Axios
+- Web Audio API (for audio processing)
 
 ### Backend
 - Python FastAPI
-- Azure Cognitive Services (Speech-to-Text)
-- Azure OpenAI (GPT-4O)
+- Azure VoiceLive (Speech-to-Speech with GPT-4O Realtime)
+- Azure Cognitive Services (Speech-to-Text - legacy mode)
+- Azure OpenAI (GPT-4O - legacy mode)
 
 ## Prerequisites
 
 - Node.js 18+ and npm
 - Python 3.8+
 - Azure account with:
-  - Azure Speech Services
-  - Azure OpenAI Service (GPT-4O deployment)
+  - Azure VoiceLive / GPT-4O Realtime Preview access
+  - Azure Authentication configured (DefaultAzureCredential)
+  
+**Note**: The new VoiceLive mode uses DefaultAzureCredential for authentication. Make sure you're logged in with Azure CLI or have appropriate credentials configured.
 
 ## Quick Start
+
+### Development Mode
 
 Simply run the startup script from the project root:
 
@@ -44,6 +49,22 @@ This will automatically:
 - Start the frontend server on `http://localhost:5173`
 - Open both in separate terminal windows
 - Install dependencies if not already installed
+
+### Production Mode
+
+To build and run the production version:
+
+1. Build the frontend:
+```powershell
+.\build.ps1
+```
+
+2. Start the production server:
+```powershell
+.\start-prod.ps1
+```
+
+The production server will serve the built frontend and API on `http://localhost:8000`
 
 ---
 
@@ -104,15 +125,57 @@ The frontend will run on `http://localhost:5173`
 
 ## Usage
 
-1. Open your browser and navigate to `http://localhost:5173`
-2. Click "Start Interview" to begin
-3. Read the question presented
-4. Click "Start Recording" and answer the question
-5. Click "Stop Recording" when finished
-6. Review the AI-generated feedback
-7. Continue through all 3 questions
-8. Review your final summary with comprehensive feedback
-9. Click "Start New Interview" to practice again
+1. **Login to Azure**: Make sure you're authenticated with Azure CLI:
+   ```bash
+   az login
+   ```
+
+2. Open your browser and navigate to `http://localhost:5173`
+
+3. Click "Start Interview" to begin the real-time voice interview
+
+4. The AI interviewer will greet you and ask: "Tell me a bit about yourself and your background"
+
+5. Speak naturally into your microphone - the AI will listen and respond
+
+6. The interviewer will ask contextual follow-up questions based on your answers
+
+7. Click "End Interview" when you're ready to finish
+
+8. Start a new session anytime to practice more!
+
+## Environment Variables
+
+### Backend (.env in backend/ directory)
+
+For the new VoiceLive mode (recommended):
+```env
+# Azure VoiceLive / GPT-4O Realtime Configuration
+AZURE_VOICELIVE_ENDPOINT=wss://YOUR_ENDPOINT.openai.azure.com/openai/realtime
+VOICELIVE_MODEL=gpt-4o-realtime-preview
+VOICELIVE_VOICE=en-US-AvaNeural
+
+# Authentication via DefaultAzureCredential (Azure CLI login)
+# No API key needed - uses your Azure login credentials
+```
+
+For legacy mode (speech + LLM separately):
+```env
+# Azure Speech Service
+SPEECH_KEY=your_speech_key
+SPEECH_REGION=your_region
+
+# Azure OpenAI Service
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
+AZURE_OPENAI_KEY=your_openai_key
+AZURE_OPENAI_DEPLOYMENT=gpt-4o
+```
+
+### Frontend (.env in frontend/ directory)
+```env
+VITE_API_URL=http://localhost:8000
+VITE_WS_URL=ws://localhost:8000
+```
 
 ## Project Structure
 
@@ -124,8 +187,10 @@ interview-prep-tool/
 │   ├── requirements.txt        # Python dependencies
 │   ├── .env                    # Environment variables (Azure credentials)
 │   └── services/
-│       ├── speech_service.py   # Azure Speech-to-Text integration
-│       └── llm_service.py      # Azure OpenAI GPT-4O integration
+│       ├── voicelive_service.py      # Azure VoiceLive integration (NEW!)
+│       ├── speech_service.py         # Azure Speech-to-Text (legacy)
+│       ├── llm_service.py            # Azure OpenAI GPT-4O (legacy)
+│       └── realtime_speech_service.py # Real-time transcription (legacy)
 └── frontend/
     ├── src/
     │   ├── App.jsx             # Main app component
@@ -141,10 +206,16 @@ interview-prep-tool/
 
 ## API Endpoints
 
+### REST Endpoints (Legacy Mode)
+- `GET /api/health` - Health check endpoint
 - `GET /api/questions` - Get 3 random interview questions
 - `POST /api/transcribe` - Transcribe audio to text
 - `POST /api/critique` - Get AI critique for an answer
 - `POST /api/final-summary` - Generate final summary of all critiques
+
+### WebSocket Endpoints
+- `WS /api/voicelive` - **NEW!** Full-duplex speech-to-speech interview with contextual follow-ups
+- `WS /api/transcribe-realtime` - Real-time audio transcription (legacy mode)
 
 ## Security Notes
 

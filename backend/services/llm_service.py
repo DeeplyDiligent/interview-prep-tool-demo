@@ -105,3 +105,83 @@ Be constructive, specific, and actionable."""
         response.raise_for_status()
         result = response.json()
         return result["choices"][0]["message"]["content"]
+
+
+async def analyse_interview_conversation(messages: list) -> str:
+    """Analyze an interview conversation and provide comprehensive feedback."""
+    
+    # Filter out system messages and format conversation
+    conversation_text = ""
+    for msg in messages:
+        if msg.role == "system":
+            continue
+        role_label = "Interviewer" if msg.role == "assistant" else "Candidate"
+        conversation_text += f"{role_label}: {msg.content}\n\n"
+    
+    prompt = f"""You are an expert interview coach. Analyze the following interview conversation between an AI interviewer and a candidate.
+
+Interview Transcript:
+{conversation_text}
+
+Provide a comprehensive analysis that includes:
+
+1. **Overall Performance Assessment**
+   - Rate the candidate's overall performance
+   - Assess communication skills and professionalism
+
+2. **Key Strengths**
+   - Highlight specific strong responses or techniques
+   - Note positive communication patterns
+
+3. **Areas for Improvement**
+   - Identify specific weaknesses or gaps
+   - Point out missed opportunities
+
+4. **Content Analysis**
+   - Evaluate the depth and relevance of answers
+   - Assess technical knowledge (if applicable)
+   - Note use of examples and specifics
+
+5. **Communication Style**
+   - Clarity and articulation
+   - Confidence and engagement
+   - Structure and organization of responses
+
+6. **Actionable Recommendations**
+   - Provide 3-5 specific, actionable steps for improvement
+   - Suggest practice areas or topics to study
+
+7. **Encouragement & Next Steps**
+   - Provide motivational feedback
+   - Suggest next steps for interview preparation
+
+Be specific, constructive, and actionable in your feedback. Reference actual parts of the conversation where relevant."""
+
+    headers = {
+        "Content-Type": "application/json",
+        "api-key": AZURE_API_KEY,
+    }
+
+    payload = {
+        "messages": [
+            {
+                "role": "system",
+                "content": "You are an expert interview coach providing detailed, constructive feedback on interview performances."
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        "temperature": 0.7,
+    }
+
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(
+            AZURE_OPENAI_ENDPOINT,
+            headers=headers,
+            json=payload
+        )
+        response.raise_for_status()
+        result = response.json()
+        return result["choices"][0]["message"]["content"]
