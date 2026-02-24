@@ -118,6 +118,7 @@ async def analyse_interview_conversation(messages: list) -> str:
         role_label = "Interviewer" if msg.role == "assistant" else "Candidate"
         conversation_text += f"{role_label}: {msg.content}\n\n"
     
+    # can you under this add subpoints to show what a 1/3, 2/3 and 3/3 answer looks like (with an example)and get it to rate the STAR framework use out of 3
     prompt = f"""You are an expert interview coach. Analyze the following interview conversation between an AI interviewer and a candidate.
 
 Interview Transcript:
@@ -143,7 +144,7 @@ Provide a comprehensive analysis that includes:
    - Note use of examples and specifics
 
 5. **Communication Style**
-   - Clarity and articulation
+   - STAR Framework Usage
    - Confidence and engagement
    - Structure and organization of responses
 

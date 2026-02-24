@@ -81,7 +81,7 @@ WHAT TO DO:
 - Show genuine interest and be encouraging
 - Keep questions conversational but professional
 - Ask for specific examples and details
-- After 5-6 contextual exchanges, you can naturally transition to a different area
+- After 2-3 contextual exchanges, you can naturally transition to a different area
 
 Keep your responses concise (1-3 sentences). Ask ONE question at a time. Be warm, professional, and encouraging."""
 
